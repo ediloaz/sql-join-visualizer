@@ -14,7 +14,6 @@ src/config/site.ts       Identity of the site: the single source of truth
 src/components/ui/       Design-system primitives (Button, Input, Card, Accordion…)
 src/components/layout/   Header, footer, skip link and ToolLayout
 src/components/shared/   Cross-cutting pieces: theme, JSON-LD, breadcrumbs, FAQ, copy and share
-src/components/demo/     The removable demo
 src/domain/              Pure logic of the tool, with its tests
 src/lib/                 Framework-free utilities (format, clipboard, share, url-params, storage)
 src/seo/                 Indexing switch, metadata and JSON-LD builders, route registry, social image
@@ -54,7 +53,7 @@ scripts/                 init:tool, its pure transformations and the README temp
 3. Keep the interactive part as small as possible: one Client Component that owns the state, rendered by a Server
    Component page that passes static copy as props.
 4. Shareable state goes in the URL with `enumParam` / `numberParam`, `parseParams` and `serializeParams` from
-   `@/lib/url-params`; the demo shows how to read it without `Suspense` and write it with `history.replaceState`.
+   `@/lib/url-params`; read it after mount (no `Suspense` needed) and write it with `history.replaceState`.
 5. Export `metadata` with `buildMetadata`, add `WebApplication` JSON-LD with `webApplicationNode` and register the route.
 6. Add a component test for the main flow and run `pnpm test:coverage`: CI fails below the thresholds.
 
