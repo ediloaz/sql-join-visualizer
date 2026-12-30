@@ -1,0 +1,24 @@
+# dependencies
+/node_modules
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# typescript
+*.tsbuildinfo
+
+# env files
+.env*
+
+# vercel
+.vercel
+
+# misc
+.DS_Store
+*.pem
+*.log

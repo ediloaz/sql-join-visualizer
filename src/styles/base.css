@@ -1,0 +1,127 @@
+/* Element defaults built on the tokens of `theme.css`. Brand changes belong there, not here. */
+
+/* `dark:` follows the chosen theme, not only the system one. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-ink);
+  }
+
+  /* Opening a `<details>` grows smoothly where the browser supports it. */
+  ::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size var(--motion-base) var(--ease-out),
+      content-visibility var(--motion-base) allow-discrete;
+  }
+
+  [open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Long-form copy (guides, explanations): rhythm for the plain HTML a page writes. */
+@utility prose-content {
+  max-width: var(--container-narrow);
+  color: var(--color-ink-muted);
+
+  & > * + * {
+    margin-top: 1em;
+  }
+
+  & :where(h2, h3) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  & :where(h2) {
+    margin-top: 2em;
+    font-size: 1.5rem;
+  }
+
+  & :where(h3) {
+    margin-top: 1.6em;
+    font-size: 1.2rem;
+  }
+
+  & :where(strong) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  & :where(a) {
+    color: var(--color-primary-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  & :where(ul, ol) {
+    padding-left: 1.25em;
+  }
+
+  & :where(ul) {
+    list-style: disc;
+  }
+
+  & :where(ol) {
+    list-style: decimal;
+  }
+
+  & :where(li + li) {
+    margin-top: 0.4em;
+  }
+
+  & :where(li)::marker {
+    color: var(--color-line-strong);
+  }
+}

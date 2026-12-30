@@ -1,0 +1,142 @@
+/* Design tokens. `pnpm run init:tool` rewrites the hex value of `--primary`; keep it the only one. */
+:root {
+  --primary: #0f766e;
+}
+
+/*
+ * Rebranding: change `--primary` here and the faces in `src/app/fonts.ts`. Every other color derives from it, so
+ * hover states, tints, focus ring and the neutrals follow. Each color holds both themes in `light-dark()`: the
+ * `color-scheme` of `<html>` picks one (the theme script sets it; without JavaScript it follows the system).
+ * Text pairs keep WCAG AA contrast in both themes for any brand color.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Brand used as text, icons and focus ring: its lightness is clamped so it reads on the page in both themes. */
+  --primary-ink: light-dark(
+    color-mix(in oklab, var(--primary) 80%, black),
+    color-mix(in oklab, var(--primary) 45%, white)
+  );
+  /* Text on a primary fill. */
+  --on-primary: #ffffff;
+
+  --motion-fast: 150ms;
+  --motion-base: 240ms;
+}
+
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --primary-ink: light-dark(
+      oklch(from var(--primary) min(l, 0.48) c h),
+      oklch(from var(--primary) max(l, 0.8) min(c, 0.16) h)
+    );
+    /* White on dark brand colors, near black on light ones; 0.565 is where both reach the same contrast. */
+    --on-primary: oklch(
+      from var(--primary) clamp(0.16, (0.565 - l) * 1000, 1) 0 h
+    );
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}
+
+/* `inline`: the font variables are set by `src/app/fonts.ts` on `<html>`, not here. */
+@theme inline {
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-heading), var(--font-text), ui-sans-serif, system-ui, sans-serif;
+
+  --default-transition-duration: var(--motion-fast);
+}
+
+@theme {
+  /* Only the semantic names below exist: components never reach for a raw palette color. */
+  --color-*: initial;
+
+  /* Brand: fills (buttons, checked controls), their text, and the brand as text on the page. */
+  --color-primary: var(--primary);
+  --color-primary-hover: color-mix(in oklab, var(--primary) 84%, black);
+  --color-on-primary: var(--on-primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-focus: var(--primary-ink);
+
+  /* Surfaces and lines, tinted with a hint of the brand. */
+  --color-canvas: light-dark(
+    color-mix(in oklab, var(--primary) 3%, #fafaf9),
+    color-mix(in oklab, var(--primary) 5%, #0d1110)
+  );
+  --color-surface: light-dark(
+    #ffffff,
+    color-mix(in oklab, var(--primary) 5%, #161b1a)
+  );
+  --color-sunken: light-dark(
+    color-mix(in oklab, var(--primary) 6%, #f1f3f2),
+    color-mix(in oklab, var(--primary) 7%, #121716)
+  );
+  --color-primary-soft: light-dark(
+    color-mix(in oklab, var(--primary) 14%, #ffffff),
+    color-mix(in oklab, var(--primary) 24%, #161b1a)
+  );
+  /* Decorative separators. */
+  --color-line: light-dark(
+    color-mix(in oklab, var(--primary) 8%, #e3e6e4),
+    color-mix(in oklab, var(--primary) 8%, #262d2b)
+  );
+  /* Borders of controls: at least 3:1 against the surface. */
+  --color-line-strong: light-dark(
+    color-mix(in oklab, var(--primary) 8%, #727977),
+    color-mix(in oklab, var(--primary) 8%, #737c7a)
+  );
+
+  /* Text. */
+  --color-ink: light-dark(
+    color-mix(in oklab, var(--primary) 10%, #111514),
+    color-mix(in oklab, var(--primary) 5%, #eceeed)
+  );
+  --color-ink-muted: light-dark(
+    color-mix(in oklab, var(--primary) 8%, #525957),
+    color-mix(in oklab, var(--primary) 6%, #a5aeac)
+  );
+
+  /* Feedback: `*-ink` for text and icons, `*-soft` for the background behind them. Informative notes use the brand. */
+  --color-success-ink: light-dark(#17693a, #7fd6a2);
+  --color-success-soft: light-dark(#e7f4ec, #13281c);
+  --color-warning-ink: light-dark(#8a5300, #f1c46c);
+  --color-warning-soft: light-dark(#fcf1dc, #2b2110);
+  --color-danger-ink: light-dark(#b42318, #ff9f94);
+  --color-danger-soft: light-dark(#fdeceb, #301713);
+
+  --radius-*: initial;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 2px rgb(12 20 18 / 0.06);
+  --shadow-sm:
+    0 1px 2px rgb(12 20 18 / 0.05), 0 6px 16px -8px rgb(12 20 18 / 0.14);
+  --shadow-md:
+    0 1px 3px rgb(12 20 18 / 0.06), 0 20px 40px -20px rgb(12 20 18 / 0.28);
+
+  /* 44 px: the smallest touch target of the interface. */
+  --spacing-control: 2.75rem;
+  --container-page: 72rem;
+  --container-narrow: 44rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-out);
+}

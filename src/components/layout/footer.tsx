@@ -1,0 +1,44 @@
+import { ArrowUpRight, CodeXml } from "lucide-react";
+import { Container } from "@/components/ui/container";
+import { siteConfig } from "@/config/site";
+
+const link =
+  "inline-flex min-h-control items-center gap-1.5 rounded-sm font-medium text-ink-muted transition-colors hover:text-ink sm:min-h-6";
+
+/** Quiet footer: author, source code, the configured links and the year of the build. */
+export function Footer() {
+  const { author, repositoryUrl, footerLinks, name } = siteConfig;
+
+  return (
+    <footer className="border-t border-line">
+      <Container className="flex flex-col gap-3 py-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:py-8">
+        <p>
+          © {new Date().getFullYear()} {name}
+        </p>
+        <nav aria-label="Pie de página">
+          <ul className="flex flex-wrap gap-x-6">
+            <li>
+              <a href={author.url} className={link}>
+                Hecho por {author.name}
+                <ArrowUpRight aria-hidden className="size-4" />
+              </a>
+            </li>
+            <li>
+              <a href={repositoryUrl} className={link}>
+                <CodeXml aria-hidden className="size-4" />
+                Código en GitHub
+              </a>
+            </li>
+            {footerLinks.map((footerLink) => (
+              <li key={footerLink.href}>
+                <a href={footerLink.href} className={link}>
+                  {footerLink.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </Container>
+    </footer>
+  );
+}
