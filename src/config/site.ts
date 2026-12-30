@@ -43,20 +43,19 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  name: "Ediloaz Toolkit",
-  shortName: "Toolkit",
-  slug: "ediloaz-toolkit-template",
-  description:
-    "Plantilla para crear herramientas web rápidas, accesibles y fáciles de mantener.",
-  url: "https://ediloaz-toolkit-template.vercel.app",
-  locale: "es-CR",
+  name: "SQL JOIN Visualizer",
+  shortName: "SQL JOIN Visualizer",
+  slug: "sql-join-visualizer",
+  description: "Understand SQL JOINs by seeing how rows connect.",
+  url: "https://joins.ediloaz.com",
+  locale: "en",
   country: "CR",
   author: { name: "Edisson López", url: "https://ediloaz.com" },
-  repositoryUrl: "https://github.com/ediloaz/ediloaz-toolkit-template",
+  repositoryUrl: "https://github.com/ediloaz/sql-join-visualizer",
   seo: {
-    title: "Ediloaz Toolkit Template: base para herramientas web",
+    title: "SQL JOIN Visualizer | INNER JOIN vs LEFT JOIN",
     description:
-      "Plantilla de Next.js para crear herramientas web rápidas, accesibles y con buen SEO, lista para personalizar.",
+      "Understand SQL JOINs by seeing how rows connect. Interactive INNER JOIN vs LEFT JOIN visualizer with duplicate rows, NULLs and shareable examples.",
     indexing: false,
   },
   footerLinks: [{ label: "Más herramientas", href: "https://ediloaz.com" }],
