@@ -57,6 +57,8 @@
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-display:
     var(--font-heading), var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-code), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --default-transition-duration: var(--motion-fast);
 }
@@ -118,6 +120,26 @@
   --color-danger-ink: light-dark(#b42318, #ff9f94);
   --color-danger-soft: light-dark(#fdeceb, #301713);
 
+  /*
+   * Relations: one hue per customer, the same in its rows, chips, connectors and result rows. `rel-N` is the line
+   * (3:1 against the surface), `rel-N-ink` its text (AA on `rel-N-soft` and on the surface). Fixed hues, not derived
+   * from the brand: they tell rows apart. NULL and rows without a match use the neutrals with a dashed border.
+   */
+  --color-rel-1: light-dark(#0d8a80, #2dd4bf);
+  --color-rel-1-ink: light-dark(#0b5d57, #6ee7d8);
+  --color-rel-1-soft: light-dark(#e2f3f1, #0e2a27);
+  --color-rel-2: light-dark(#c26a00, #f5b83d);
+  --color-rel-2-ink: light-dark(#8a4600, #fcd27a);
+  --color-rel-2-soft: light-dark(#fcf0dc, #2c2110);
+  --color-rel-3: light-dark(#7c4ddb, #a98bfa);
+  --color-rel-3-ink: light-dark(#5b2fb8, #cbb8ff);
+  --color-rel-3-soft: light-dark(#f0eafc, #221a38);
+
+  /* SQL highlighting: keywords in the brand, aliases apart from the identifiers they qualify. */
+  --color-code-keyword: var(--primary-ink);
+  --color-code-alias: light-dark(#1f5fbf, #8cb8ff);
+  --color-code-muted: var(--color-ink-muted);
+
   --radius-*: initial;
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
@@ -139,4 +161,52 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-timing-function: var(--ease-out);
+
+  /* A result row that enters, a connector that draws itself. `base.css` turns both off with reduced motion. */
+  --animate-row-in: row-in var(--motion-base) var(--ease-out) both;
+  --animate-connector-draw: connector-draw 420ms var(--ease-out) backwards;
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.375rem;
+    }
+  }
+
+  /* The dash exists only while drawing: a connector redrawn after a resize is always whole. */
+  @keyframes connector-draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* The relation color of a row: `data-rel` is the customer's hue, `none` the neutral of a row without customer. */
+[data-rel="1"] {
+  --rel: var(--color-rel-1);
+  --rel-ink: var(--color-rel-1-ink);
+  --rel-soft: var(--color-rel-1-soft);
+}
+
+[data-rel="2"] {
+  --rel: var(--color-rel-2);
+  --rel-ink: var(--color-rel-2-ink);
+  --rel-soft: var(--color-rel-2-soft);
+}
+
+[data-rel="3"] {
+  --rel: var(--color-rel-3);
+  --rel-ink: var(--color-rel-3-ink);
+  --rel-soft: var(--color-rel-3-soft);
+}
+
+[data-rel="none"] {
+  --rel: var(--color-line-strong);
+  --rel-ink: var(--color-ink-muted);
+  --rel-soft: var(--color-sunken);
 }

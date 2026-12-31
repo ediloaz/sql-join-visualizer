@@ -15,6 +15,8 @@ export interface CopyButtonProps extends Omit<
   label?: string;
   /** Read after a successful copy, e.g. `Resultado copiado.` */
   copiedMessage?: string;
+  /** Shown when the browser refuses to copy. */
+  errorMessage?: string;
 }
 
 /** Copies to the clipboard and says so: the button shows a check and a live region announces the result. */
@@ -22,6 +24,7 @@ export function CopyButton({
   text,
   label = "Copiar",
   copiedMessage = "Copiado al portapapeles.",
+  errorMessage = "No pudimos copiarlo. Seleccioná el texto y copialo a mano.",
   variant = "secondary",
   ...props
 }: CopyButtonProps) {
@@ -31,11 +34,7 @@ export function CopyButton({
   const copy = async () => {
     const value = typeof text === "function" ? text() : text;
     if (await copyText(value)) report("success", copiedMessage);
-    else
-      report(
-        "error",
-        "No pudimos copiarlo. Seleccioná el texto y copialo a mano.",
-      );
+    else report("error", errorMessage);
   };
 
   return (

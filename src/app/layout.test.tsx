@@ -1,11 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { siteConfig } from "@/config/site";
+import { en } from "@/i18n/en";
 
 // `next/font` calls only work inside the Next.js compiler, not in Vitest.
 vi.mock("./fonts", () => ({
   textFont: { variable: "font-text" },
   headingFont: { variable: "font-heading" },
+  codeFont: { variable: "font-code" },
 }));
 
 const { default: RootLayout } = await import("./layout");
@@ -30,7 +32,7 @@ test("renders the home page inside a document in the configured locale", () => {
 test("the skip link jumps to the main content", () => {
   renderHome();
 
-  const skip = screen.getByRole("link", { name: "Saltar al contenido" });
+  const skip = screen.getByRole("link", { name: en.chrome.skipToContent });
   expect(skip.getAttribute("href")).toBe(`#${screen.getByRole("main").id}`);
 });
 
@@ -43,17 +45,21 @@ test("header and footer read the site configuration", () => {
       .getByRole("link", { name: siteConfig.shortName })
       .getAttribute("href"),
   ).toBe("/");
-  expect(within(banner).getByRole("group", { name: "Tema" })).toBeDefined();
+  expect(
+    within(banner).getByRole("group", { name: en.chrome.theme.legend }),
+  ).toBeDefined();
 
   const footer = screen.getByRole("contentinfo");
   expect(
     within(footer)
-      .getByRole("link", { name: `Hecho por ${siteConfig.author.name}` })
+      .getByRole("link", {
+        name: `${en.chrome.footer.madeBy} ${siteConfig.author.name}`,
+      })
       .getAttribute("href"),
   ).toBe(siteConfig.author.url);
   expect(
     within(footer)
-      .getByRole("link", { name: "Código en GitHub" })
+      .getByRole("link", { name: en.chrome.footer.sourceCode })
       .getAttribute("href"),
   ).toBe(siteConfig.repositoryUrl);
   for (const { label, href } of siteConfig.footerLinks) {

@@ -5,8 +5,16 @@ import { siteConfig } from "@/config/site";
 const link =
   "inline-flex min-h-control items-center gap-1.5 rounded-sm font-medium text-ink-muted transition-colors hover:text-ink sm:min-h-6";
 
+export interface FooterLabels {
+  /** Name of the footer navigation. */
+  readonly nav: string;
+  /** Read before the author's name. */
+  readonly madeBy: string;
+  readonly sourceCode: string;
+}
+
 /** Quiet footer: author, source code, the configured links and the year of the build. */
-export function Footer() {
+export function Footer({ labels }: { labels: FooterLabels }) {
   const { author, repositoryUrl, footerLinks, name } = siteConfig;
 
   return (
@@ -15,18 +23,18 @@ export function Footer() {
         <p>
           © {new Date().getFullYear()} {name}
         </p>
-        <nav aria-label="Pie de página">
+        <nav aria-label={labels.nav}>
           <ul className="flex flex-wrap gap-x-6">
             <li>
               <a href={author.url} className={link}>
-                Hecho por {author.name}
+                {labels.madeBy} {author.name}
                 <ArrowUpRight aria-hidden className="size-4" />
               </a>
             </li>
             <li>
               <a href={repositoryUrl} className={link}>
                 <CodeXml aria-hidden className="size-4" />
-                Código en GitHub
+                {labels.sourceCode}
               </a>
             </li>
             {footerLinks.map((footerLink) => (

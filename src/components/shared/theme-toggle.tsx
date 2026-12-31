@@ -13,19 +13,29 @@ import {
 
 const OPTIONS: readonly {
   value: ThemePreference;
-  label: string;
   icon: LucideIcon;
 }[] = [
-  { value: "light", label: "Claro", icon: Sun },
-  { value: "dark", label: "Oscuro", icon: Moon },
-  { value: "system", label: "Sistema", icon: Monitor },
+  { value: "light", icon: Sun },
+  { value: "dark", icon: Moon },
+  { value: "system", icon: Monitor },
 ];
+
+/** The name of the group and of each choice, in the language of the page. */
+export type ThemeToggleLabels = Readonly<
+  Record<ThemePreference | "legend", string>
+>;
 
 /** The server cannot know the saved choice: nothing is selected until hydration reads it. */
 const getServerSnapshot = () => null;
 
 /** Light, dark or system theme, as a group of native radios (Tab enters, arrows move). */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  labels,
+  className,
+}: {
+  labels: ThemeToggleLabels;
+  className?: string;
+}) {
   const name = useId();
   const preference = useSyncExternalStore(
     subscribeToThemePreference,
@@ -35,10 +45,10 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   return (
     <fieldset className={cx("shrink-0", className)}>
-      <legend className="sr-only">Tema</legend>
+      <legend className="sr-only">{labels.legend}</legend>
       <div className="flex gap-0.5 rounded-pill bg-sunken p-0.5 ring-1 ring-line ring-inset">
-        {OPTIONS.map(({ value, label, icon: Icon }) => (
-          <label key={value} title={label} className="relative">
+        {OPTIONS.map(({ value, icon: Icon }) => (
+          <label key={value} title={labels[value]} className="relative">
             <input
               type="radio"
               name={name}
@@ -55,7 +65,7 @@ export function ThemeToggle({ className }: { className?: string }) {
               )}
             >
               <Icon aria-hidden className="size-4.5" />
-              <span className="sr-only">{label}</span>
+              <span className="sr-only">{labels[value]}</span>
             </span>
           </label>
         ))}
