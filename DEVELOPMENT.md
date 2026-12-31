@@ -9,7 +9,9 @@ browser only hydrates the interactive islands. There is no backend, database, mi
 Action, and `pnpm dev` / `pnpm build` need no environment variables.
 
 ```
-src/app/                 Routes and Next.js metadata files (sitemap, robots, manifest, icon, opengraph-image)
+src/app/                 Metadata files (sitemap, robots, manifest, icon, opengraph-image) and the 404
+src/app/(en), (es)/      One layout per language, each rendering the whole document with its `<html lang>`
+src/i18n/                Typed dictionaries (`en.ts`, `es.ts`) and the route of each language
 src/config/site.ts       Identity of the site: the single source of truth
 src/components/ui/       Design-system primitives (Button, Input, Card, Accordion…)
 src/components/layout/   Header, footer, skip link and ToolLayout
@@ -23,15 +25,15 @@ scripts/                 init:tool, its pure transformations and the README temp
 
 ## Where things go
 
-| You need to…                     | Put it in                                                          |
-| -------------------------------- | ------------------------------------------------------------------ |
-| Compute, parse or validate       | `src/domain/` (plain TypeScript, unit-tested)                      |
-| Format, copy, share, persist     | `src/lib/` (reuse it; add a file per topic, no barrel)             |
-| Add a control or visual block    | `src/components/ui/`, only if a second place needs it              |
-| Wire state and events for a page | A Client Component next to its page's components                   |
-| Add a page                       | `src/app/<route>/page.tsx` + `buildMetadata` + `src/seo/routes.ts` |
-| Change name, URLs, locale, flags | `src/config/site.ts`                                               |
-| Change colors or fonts           | `src/styles/theme.css`, `src/app/fonts.ts`                         |
+| You need to…                     | Put it in                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| Compute, parse or validate       | `src/domain/` (plain TypeScript, unit-tested)                               |
+| Format, copy, share, persist     | `src/lib/` (reuse it; add a file per topic, no barrel)                      |
+| Add a control or visual block    | `src/components/ui/`, only if a second place needs it                       |
+| Wire state and events for a page | A Client Component next to its page's components                            |
+| Add a page                       | `src/app/(<lang>)/<route>/page.tsx` + `buildMetadata` + `src/seo/routes.ts` |
+| Change name, URLs, locale, flags | `src/config/site.ts`                                                        |
+| Change colors or fonts           | `src/styles/theme.css`, `src/app/fonts.ts`                                  |
 
 ## Configuration and identity
 
@@ -70,7 +72,8 @@ scripts/                 init:tool, its pure transformations and the README temp
 - **Nothing sensitive** in URLs or `localStorage`.
 - **Accessibility is part of done:** labels on every field, visible focus, keyboard paths, 44 px targets on mobile and
   contrast checked in both themes.
-- **Language:** code, comments, commits and docs in English; user-facing copy in the locale of `siteConfig`.
+- **Language:** code, comments, commits and docs in English; user-facing copy in `src/i18n/` (English at `/`, Spanish
+  at `/es`), never inline in components.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`).
 
 ## Before pushing

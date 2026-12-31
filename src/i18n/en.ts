@@ -1,5 +1,8 @@
+import { siteConfig } from "@/config/site";
 import type { Explanation, ExplanationKind } from "@/domain/join/explain";
+import type { Lang } from "@/domain/join/fragment";
 import type { JoinExplanationKey, JoinKind } from "@/domain/join/join-kinds";
+import type { Faq } from "@/seo/structured-data";
 
 type ParamsOf<K extends ExplanationKind> = Extract<
   Explanation,
@@ -70,10 +73,73 @@ const explanations = {
     `This row exists because c.id of ${customer} (${customerId}) equals o.customer_id of order ${orderId}. Each match becomes one row.`,
 } satisfies ExplanationCopy;
 
+/** The question a shared link asks, adapted to what is selected: one per kind of explanation. */
+const shareQuestions = {
+  join: ({ keyword, rows }) =>
+    `Can you explain why this ${keyword} returns ${plural(rows, "row", "rows")}?`,
+  "customer-repeated": ({ customer, count }) =>
+    `Can you explain why ${customer} appears ${times(count)} in this SQL JOIN?`,
+  "customer-single": ({ customer }) =>
+    `Can you explain why ${customer} appears only once in this SQL JOIN?`,
+  "customer-unmatched-kept": ({ customer, keyword }) =>
+    `Can you explain why ${customer} appears with order_id NULL in this ${keyword}?`,
+  "customer-unmatched-dropped": ({ customer, keyword }) =>
+    `Can you explain why ${customer} is missing from this ${keyword}?`,
+  "order-matched": ({ orderId, customer }) =>
+    `Can you explain why order ${orderId} is paired with ${customer} in this SQL JOIN?`,
+  "order-null-customer": ({ orderId }) =>
+    `Can you explain why order ${orderId} is missing from this SQL JOIN?`,
+  "order-missing-customer": ({ orderId }) =>
+    `Can you explain why order ${orderId} is missing from this SQL JOIN?`,
+  "row-match": ({ customer, orderId }) =>
+    `Can you explain why this SQL JOIN returns the row ${customer} · ${orderId}?`,
+} satisfies ExplanationCopy;
+
+/** Every answer uses the example on the page, so it can be checked against the tables right above it. */
+const faqs: readonly Faq[] = [
+  {
+    question: "What is a SQL JOIN?",
+    answer:
+      "A JOIN combines the rows of two tables with a condition. Here customers and orders are joined ON c.id = o.customer_id: each order is paired with the customer whose id equals its customer_id, so order 101 (customer_id 1) lands next to Ana, whose id is 1.",
+  },
+  {
+    question: "How does INNER JOIN work?",
+    answer:
+      "INNER JOIN keeps only the pairs that meet the condition. In this example it returns 3 rows (Ana · 101, Ana · 102 and Sofía · 103) and leaves out Luis, who has no orders, and order 104, which has no customer.",
+  },
+  {
+    question: "How does LEFT JOIN work?",
+    answer:
+      "LEFT JOIN returns every row of the left table, customers, matched or not. It gives the same 3 matches plus Luis · NULL: he has no orders, so order_id is filled with NULL, for 4 rows in total. Order 104 is still missing, because orders is the right table.",
+  },
+  {
+    question: "Why does my JOIN return duplicate rows?",
+    answer:
+      "They are not duplicates: SQL returns one row for each match. Ana has two orders, 101 and 102, so she appears twice. Move order 102 to Luis and Ana appears once, while the total stays at 3 rows. Reach for DISTINCT or an aggregate only when you really want one row per customer.",
+  },
+  {
+    question: "What happens with NULL values?",
+    answer:
+      "NULL means no value, and comparing anything with NULL is never true: it is UNKNOWN. Order 104 has customer_id NULL, so c.id = NULL matches no customer and the order appears in neither INNER JOIN nor LEFT JOIN. In LEFT JOIN, NULL also fills the order_id of Luis, who has no match.",
+  },
+];
+
 /** Every text of the English page. Other languages implement the same `Dictionary`. */
 export const en = {
+  meta: {
+    /** Name of the site in this language, as search results and social cards show it. */
+    siteName: siteConfig.name,
+    title: siteConfig.seo.title,
+    description: siteConfig.seo.description,
+    tagline: siteConfig.description,
+  },
   chrome: {
     skipToContent: "Skip to content",
+    language: {
+      legend: "Language",
+      names: { en: "English", es: "Español" } satisfies Record<Lang, string>,
+    },
+    footerLinks: siteConfig.footerLinks,
     theme: {
       legend: "Theme",
       light: "Light",
@@ -150,6 +216,26 @@ export const en = {
       null: "No value",
     },
     kinds: explanations,
+  },
+  share: {
+    title: "Share this example",
+    intro: "Try this interactive example:",
+    whatsapp: "WhatsApp",
+    copyLink: "Copy link",
+    copied: "Link copied. Paste it wherever you want to share it.",
+    copyFailed: "Could not copy the link. Copy the address from the browser.",
+    share: "Share",
+    questions: shareQuestions,
+  },
+  faq: {
+    title: "SQL JOINs, explained with this example",
+    lead: "Five questions, each answered with the tables above.",
+    items: faqs,
+  },
+  notFound: {
+    title: "Page not found",
+    lead: "This address does not exist. The visualizer is one click away.",
+    back: "Open the SQL JOIN Visualizer",
   },
 };
 

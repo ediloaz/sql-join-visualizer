@@ -56,9 +56,11 @@ export const siteConfig: SiteConfig = {
     title: "SQL JOIN Visualizer | INNER JOIN vs LEFT JOIN",
     description:
       "Understand SQL JOINs by seeing how rows connect. Interactive INNER JOIN vs LEFT JOIN visualizer with duplicate rows, NULLs and shareable examples.",
-    indexing: false,
+    indexing: true,
   },
-  footerLinks: [{ label: "More tools", href: "https://ediloaz.com" }],
+  footerLinks: [
+    { label: "More projects", href: "https://www.ediloaz.com/projects" },
+  ],
   features: { themeToggle: true, share: true },
   theme: { primaryColor: "#0f766e" },
 };

@@ -14,7 +14,9 @@ export type ScenarioAction =
   /** Selecting what is already selected clears it. */
   | { readonly type: "toggle-selection"; readonly selection: Selection }
   | { readonly type: "clear-selection" }
-  | { readonly type: "reset" };
+  | { readonly type: "reset" }
+  /** A whole scenario from elsewhere, such as a shared link. */
+  | { readonly type: "replace"; readonly scenario: Scenario };
 
 const rowsOf = ({ join, order102To }: Scenario) => {
   const { customers, orders } = createExample(order102To);
@@ -63,5 +65,7 @@ export function scenarioReducer(
       return { ...state, selection: null };
     case "reset":
       return DEFAULT_SCENARIO;
+    case "replace":
+      return action.scenario;
   }
 }

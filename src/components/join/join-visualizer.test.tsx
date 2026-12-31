@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { en } from "@/i18n/en";
+import { es } from "@/i18n/es";
 import { JoinVisualizer } from "./join-visualizer";
 
 const t = en.tables;
@@ -18,6 +19,8 @@ class ImmediateResizeObserver {
 
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", ImmediateResizeObserver);
+  // The tool writes its scenario into the URL: every test starts on the bare page.
+  window.history.replaceState(null, "", "/");
 });
 
 afterEach(() => {
@@ -257,5 +260,151 @@ describe("JoinVisualizer", () => {
     const sql = await navigator.clipboard.readText();
     expect(sql).toContain("LEFT JOIN orders o\n    ON c.id = o.customer_id");
     expect(screen.getByText(en.sql.copied)).toBeDefined();
+  });
+});
+
+describe("the scenario in the URL", () => {
+  /** Opens the page of `lang` at `url`, as a shared link would. */
+  function open(url: string, lang: "en" | "es" = "en") {
+    window.history.replaceState(null, "", url);
+    const user = userEvent.setup();
+    render(<JoinVisualizer lang={lang} />);
+    return user;
+  }
+
+  test("a shared link restores LEFT, 102 in Luis and Luis selected on /es", () => {
+    open("/es#join=left&o102=2&sel=c2&lang=es", "es");
+
+    expect((joinRadio("LEFT JOIN") as HTMLInputElement).checked).toBe(true);
+    expect(
+      (
+        screen.getByRole("switch", {
+          name: es.controls.move102,
+        }) as HTMLInputElement
+      ).checked,
+    ).toBe(true);
+    expect(
+      stateOf(
+        screen.getByRole("button", {
+          name: es.tables.selectCustomer(2, "Luis"),
+        }),
+      ),
+    ).toBe("selected");
+    expect(explanation()).toBe(
+      "Luis aparece una vez porque tiene un solo pedido que coincide: el 102.",
+    );
+    // The route already says Spanish: the address keeps the scenario, not the language.
+    expect(window.location.pathname + window.location.hash).toBe(
+      "/es#join=left&o102=2&sel=c2",
+    );
+  });
+
+  test("an invalid fragment shows the default example without errors", () => {
+    const errors = vi.spyOn(console, "error");
+    open("/#join=full&o102=9&sel=o999&foo=1");
+
+    expect(resultRows()).toEqual(["Ana·101", "Ana·102", "Sofía·103"]);
+    expect(explanation()).toMatch(/^INNER JOIN returns only the pairs/);
+    expect(window.location.hash).toBe("");
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  test("every change is written to the fragment, and Reset clears it", async () => {
+    const user = open("/");
+
+    await user.click(joinRadio("LEFT JOIN"));
+    await user.click(customerButton(1, "Ana"));
+    expect(window.location.hash).toBe("#join=left&sel=c1");
+
+    await user.click(screen.getByRole("button", { name: en.controls.reset }));
+    expect(window.location.href).toBe(`${window.location.origin}/`);
+  });
+
+  test("a new hash is applied; the skip link's hash neither resets nor stays", async () => {
+    const user = open("/");
+    await user.click(customerButton(1, "Ana"));
+
+    act(() => {
+      window.history.replaceState(null, "", "/#contenido");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(stateOf(customerButton(1, "Ana"))).toBe("selected");
+    expect(window.location.hash).toBe("#sel=c1");
+
+    act(() => {
+      window.history.replaceState(null, "", "/#join=left&sel=o104");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect((joinRadio("LEFT JOIN") as HTMLInputElement).checked).toBe(true);
+    expect(stateOf(orderButton(104))).toBe("selected");
+  });
+});
+
+describe("sharing", () => {
+  const whatsappText = () => {
+    const link = screen.getByRole("link", { name: en.share.whatsapp });
+    return new URL(link.getAttribute("href") ?? "").searchParams.get("text");
+  };
+
+  test("WhatsApp sends the question of the selection and the link of the scenario", async () => {
+    const user = setup();
+    expect(whatsappText()).toBe(
+      "Can you explain why this INNER JOIN returns 3 rows?\n\nTry this interactive example:\nhttps://joins.ediloaz.com/",
+    );
+
+    await user.click(customerButton(1, "Ana"));
+    expect(whatsappText()).toBe(
+      "Can you explain why Ana appears twice in this SQL JOIN?\n\nTry this interactive example:\nhttps://joins.ediloaz.com/#sel=c1",
+    );
+    const link = screen.getByRole("link", { name: en.share.whatsapp });
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+  });
+
+  test("the Spanish page shares in Spanish, with its own route", async () => {
+    window.history.replaceState(null, "", "/es");
+    const user = userEvent.setup();
+    render(<JoinVisualizer lang="es" />);
+    await user.click(screen.getByRole("radio", { name: /^LEFT JOIN/ }));
+    await user.click(
+      screen.getByRole("button", { name: es.tables.selectCustomer(2, "Luis") }),
+    );
+
+    const link = screen.getByRole("link", { name: es.share.whatsapp });
+    expect(
+      new URL(link.getAttribute("href") ?? "").searchParams.get("text"),
+    ).toBe(
+      "¿Podés explicar por qué Luis aparece con order_id NULL en este LEFT JOIN?\n\nProbá este ejemplo interactivo:\nhttps://joins.ediloaz.com/es#join=left&sel=c2",
+    );
+  });
+
+  test("Copy link copies the URL of the current scenario", async () => {
+    const user = setup();
+    await user.click(orderButton(104));
+    await user.click(screen.getByRole("button", { name: en.share.copyLink }));
+
+    expect(await navigator.clipboard.readText()).toBe(
+      "https://joins.ediloaz.com/#sel=o104",
+    );
+    expect(screen.getByText(en.share.copied)).toBeDefined();
+  });
+
+  test("the share sheet is offered only where the browser has one", async () => {
+    setup();
+    expect(screen.queryByRole("button", { name: en.share.share })).toBeNull();
+  });
+
+  test("with a share sheet, it shares the question and the link", async () => {
+    const share = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { ...navigator, share });
+    const user = setup();
+    await user.click(customerButton(1, "Ana"));
+    await user.click(screen.getByRole("button", { name: en.share.share }));
+
+    expect(share).toHaveBeenCalledWith({
+      title: en.meta.siteName,
+      text: "Can you explain why Ana appears twice in this SQL JOIN?\n\nTry this interactive example:",
+      url: "https://joins.ediloaz.com/#sel=c1",
+    });
   });
 });

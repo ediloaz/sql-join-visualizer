@@ -21,11 +21,24 @@ export interface PageSeo {
   readonly path: string;
   /** Absolute path or URL of a social image for this page only. */
   readonly image?: string;
+  /**
+   * The page's folder has an `opengraph-image` file of its own. Next.js links it itself (inside a route group its URL
+   * carries a hash nobody can write by hand), so no image is listed and the file is not overridden.
+   */
+  readonly imageFile?: boolean;
+  /** BCP 47 language of the page; the site's locale when absent. */
+  readonly locale?: string;
+  /** Name of the site in the page's language; `siteConfig.name` when absent. */
+  readonly siteName?: string;
+  /** The same page in every language, `hreflang → path` (`x-default` included), published as alternate links. */
+  readonly languages?: Readonly<Record<string, string>>;
 }
 
 /** `Title · Site`, or the title alone when it already names the site. */
-export function pageTitle(title: string): string {
-  const { locale, name } = siteConfig;
+export function pageTitle(
+  title: string,
+  { locale, name }: { locale: string; name: string } = siteConfig,
+): string {
   const named = title
     .toLocaleLowerCase(locale)
     .includes(name.toLocaleLowerCase(locale));
@@ -97,18 +110,42 @@ export function buildMetadata({
   description,
   path,
   image,
+  imageFile = false,
+  locale = siteConfig.locale,
+  siteName = siteConfig.name,
+  languages,
 }: PageSeo): Metadata {
   const url = canonicalUrl(path);
+  const alternates = Object.entries(languages ?? {});
+  const otherLocales = alternates
+    .map(([hreflang]) => hreflang)
+    .filter((hreflang) => hreflang !== "x-default" && hreflang !== locale)
+    .map(openGraphLocale);
   return {
-    title: { absolute: pageTitle(title) },
+    title: { absolute: pageTitle(title, { locale, name: siteName }) },
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(alternates.length > 0
+        ? {
+            languages: Object.fromEntries(
+              alternates.map(([hreflang, href]) => [
+                hreflang,
+                canonicalUrl(href),
+              ]),
+            ),
+          }
+        : {}),
+    },
     openGraph: {
       ...openGraphBase,
+      locale: openGraphLocale(locale),
+      ...(otherLocales.length > 0 ? { alternateLocale: otherLocales } : {}),
+      siteName,
       url,
       title,
       description,
-      images: socialImages(image),
+      ...(imageFile ? {} : { images: socialImages(image) }),
     },
     // Without `images`, the card falls back to the Open Graph image.
     twitter: { card: "summary_large_image", title, description },

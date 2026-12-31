@@ -13,4 +13,7 @@ export interface IndexableRoute {
  * Every public, indexable page, in the order of the sitemap. Add a route here when you create a page; remove it when
  * you delete one. Pages with URL parameters, drafts or utility screens never belong here.
  */
-export const indexableRoutes: readonly IndexableRoute[] = [{ path: "/" }];
+export const indexableRoutes: readonly IndexableRoute[] = [
+  { path: "/" },
+  { path: "/es" },
+];

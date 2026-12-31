@@ -8,26 +8,30 @@ import { createExample } from "@/domain/join/example";
 import { explain } from "@/domain/join/explain";
 import { metrics } from "@/domain/join/metrics";
 import { runJoin } from "@/domain/join/run-join";
-import { DEFAULT_SCENARIO, type Selection } from "@/domain/join/scenario";
+import type { Selection } from "@/domain/join/scenario";
 import { DICTIONARIES, type DictionaryLang } from "@/i18n/dictionaries";
 import { ExplanationPanel } from "./explanation-panel";
 import { JoinKindPicker } from "./join-kind-picker";
 import { highlightOf, relationHues } from "./relations";
 import { ResultTable } from "./result-table";
 import { scenarioReducer } from "./scenario-reducer";
+import { ShareBar } from "./share-bar";
 import { SourceTables } from "./source-tables";
 import { SqlBlock } from "./sql-block";
+import { UNREAD_SCENARIO, useScenarioFragment } from "./use-scenario-fragment";
 
 const PANE = "min-w-0 border-line p-4 sm:p-5";
 
 /**
  * The whole tool. Its only state is the scenario (JOIN, owner of order 102, selection); the rows, the explanation,
- * the metrics and the highlight are derived from it on every change, so they can never disagree.
+ * the metrics and the highlight are derived from it on every change, so they can never disagree. The URL fragment
+ * mirrors the scenario, so the address is always a shareable link.
  */
 export function JoinVisualizer({ lang }: { lang: DictionaryLang }) {
   const t = DICTIONARIES[lang];
-  const [scenario, dispatch] = useReducer(scenarioReducer, DEFAULT_SCENARIO);
+  const [scenario, dispatch] = useReducer(scenarioReducer, UNREAD_SCENARIO);
   const { join, order102To, selection } = scenario;
+  useScenarioFragment(lang, scenario, dispatch);
 
   const tables = useMemo(() => createExample(order102To), [order102To]);
   const rows = useMemo(
@@ -128,6 +132,13 @@ export function JoinVisualizer({ lang }: { lang: DictionaryLang }) {
           <SqlBlock t={t.sql} join={join} />
         </div>
       </div>
+      <ShareBar
+        t={t.share}
+        siteName={t.meta.siteName}
+        lang={lang}
+        scenario={scenario}
+        explanation={explanation}
+      />
     </div>
   );
 }

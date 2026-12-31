@@ -14,6 +14,10 @@ export interface ShareButtonProps extends Omit<
   /** What to share, or a function that builds it at click time (the URL usually depends on the page state). */
   data: SharePayload | (() => SharePayload);
   label?: string;
+  /** Read when there was no share sheet and the link was copied instead. */
+  copiedMessage?: string;
+  /** Shown when neither sharing nor copying worked. */
+  errorMessage?: string;
 }
 
 /**
@@ -23,6 +27,8 @@ export interface ShareButtonProps extends Omit<
 export function ShareButton({
   data,
   label = "Compartir",
+  copiedMessage = "Enlace copiado. Pegalo donde querás compartirlo.",
+  errorMessage = "No pudimos compartirlo. Copiá la dirección de la página.",
   variant = "secondary",
   ...props
 }: ShareButtonProps) {
@@ -32,14 +38,8 @@ export function ShareButton({
     const outcome = await shareOrCopy(
       typeof data === "function" ? data() : data,
     );
-    if (outcome === "copied") {
-      report("success", "Enlace copiado. Pegalo donde querás compartirlo.");
-    } else if (outcome === "failed") {
-      report(
-        "error",
-        "No pudimos compartirlo. Copiá la dirección de la página.",
-      );
-    }
+    if (outcome === "copied") report("success", copiedMessage);
+    else if (outcome === "failed") report("error", errorMessage);
   };
 
   return (

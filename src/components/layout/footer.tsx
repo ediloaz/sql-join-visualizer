@@ -1,6 +1,6 @@
 import { ArrowUpRight, CodeXml } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { siteConfig } from "@/config/site";
+import { siteConfig, type FooterLink } from "@/config/site";
 
 const link =
   "inline-flex min-h-control items-center gap-1.5 rounded-sm font-medium text-ink-muted transition-colors hover:text-ink sm:min-h-6";
@@ -14,8 +14,15 @@ export interface FooterLabels {
 }
 
 /** Quiet footer: author, source code, the configured links and the year of the build. */
-export function Footer({ labels }: { labels: FooterLabels }) {
-  const { author, repositoryUrl, footerLinks, name } = siteConfig;
+export function Footer({
+  labels,
+  links = siteConfig.footerLinks,
+}: {
+  labels: FooterLabels;
+  /** The configured links with their labels in the language of the page. */
+  links?: readonly FooterLink[];
+}) {
+  const { author, repositoryUrl, name } = siteConfig;
 
   return (
     <footer className="border-t border-line">
@@ -37,7 +44,7 @@ export function Footer({ labels }: { labels: FooterLabels }) {
                 {labels.sourceCode}
               </a>
             </li>
-            {footerLinks.map((footerLink) => (
+            {links.map((footerLink) => (
               <li key={footerLink.href}>
                 <a href={footerLink.href} className={link}>
                   {footerLink.label}

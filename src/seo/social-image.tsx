@@ -67,9 +67,15 @@ function headlineSize(text: string): number {
 
 /**
  * Social card of the site: brand, description and domain, in the site's faces and colors. Only flexbox, the layout
- * subset the renderer supports.
+ * subset the renderer supports. A page in another language passes its own name and description.
  */
-export function SocialCard() {
+export function SocialCard({
+  name = siteConfig.name,
+  description = siteConfig.description,
+}: {
+  name?: string;
+  description?: string;
+} = {}) {
   return (
     <div
       style={{
@@ -97,7 +103,7 @@ export function SocialCard() {
             fontSize: 44,
           }}
         >
-          {siteConfig.name}
+          {name}
         </div>
       </div>
       <div
@@ -106,12 +112,12 @@ export function SocialCard() {
           maxWidth: 1000,
           fontFamily: HEADING,
           fontWeight: 700,
-          fontSize: headlineSize(siteConfig.description),
+          fontSize: headlineSize(description),
           lineHeight: 1.1,
           letterSpacing: -1,
         }}
       >
-        {siteConfig.description}
+        {description}
       </div>
       <div
         style={{

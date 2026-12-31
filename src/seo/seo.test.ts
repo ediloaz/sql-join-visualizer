@@ -76,8 +76,8 @@ describe("indexing", () => {
     expect(isIndexableBuild(indexing, env)).toBe(expected);
   });
 
-  test("the template ships with indexing off", () => {
-    expect(siteConfig.seo.indexing).toBe(false);
+  test("the published site opts in to indexing (previews stay out by the second key)", () => {
+    expect(siteConfig.seo.indexing).toBe(true);
   });
 
   test.each([
@@ -125,6 +125,10 @@ describe("indexing", () => {
 });
 
 describe("routes", () => {
+  test("both languages are indexable", () => {
+    expect(indexableRoutes.map(({ path }) => path)).toEqual(["/", "/es"]);
+  });
+
   test("the registry holds unique clean paths", () => {
     const paths = indexableRoutes.map(({ path }) => path);
     expect(new Set(paths).size).toBe(paths.length);
@@ -194,6 +198,53 @@ describe("buildMetadata", () => {
     expect(home.alternates?.canonical).toBe(`${origin}/`);
   });
 
+  test("a page in another language names itself, its locale and its alternates", () => {
+    const spanish = buildMetadata({
+      title: "Visualizador SQL JOIN | INNER JOIN vs LEFT JOIN",
+      description: "Entendé los JOIN.",
+      path: "/es",
+      locale: "es",
+      siteName: "Visualizador SQL JOIN",
+      languages: { en: "/", es: "/es", "x-default": "/" },
+    });
+
+    expect(spanish.title).toEqual({
+      absolute: "Visualizador SQL JOIN | INNER JOIN vs LEFT JOIN",
+    });
+    expect(spanish.alternates).toEqual({
+      canonical: `${origin}/es`,
+      languages: {
+        en: `${origin}/`,
+        es: `${origin}/es`,
+        "x-default": `${origin}/`,
+      },
+    });
+    expect(spanish.openGraph).toMatchObject({
+      locale: "es",
+      alternateLocale: ["en"],
+      siteName: "Visualizador SQL JOIN",
+      url: `${origin}/es`,
+    });
+    expect(pageTitle("Guía", { locale: "es", name: "Visualizador" })).toBe(
+      "Guía · Visualizador",
+    );
+  });
+
+  test("a page with its own image file lists no image, so the file is used", () => {
+    const withFile = buildMetadata({
+      title: "Guía",
+      description: "…",
+      path: "/guia",
+      imageFile: true,
+    });
+    expect(withFile.openGraph).not.toHaveProperty("images");
+  });
+
+  test("a page without alternates publishes only its canonical", () => {
+    expect(metadata.alternates).toEqual({ canonical: `${origin}/calculadora` });
+    expect(metadata.openGraph).not.toHaveProperty("alternateLocale");
+  });
+
   test("a URL of another site is not a canonical", () => {
     expect(() => canonicalUrl("https://example.com/x")).toThrow(
       /path of this site/,
@@ -241,6 +292,25 @@ describe("structured data", () => {
     });
     expect(node).not.toHaveProperty("aggregateRating");
     expect(node).not.toHaveProperty("review");
+  });
+
+  test("nodes can name the languages they are published in", () => {
+    expect(websiteNode({ inLanguage: ["en", "es"] })).toMatchObject({
+      inLanguage: ["en", "es"],
+    });
+    expect(
+      webApplicationNode({
+        path: "/es",
+        name: "Visualizador",
+        description: "…",
+        category: "EducationalApplication",
+        inLanguage: "es",
+      }),
+    ).toMatchObject({
+      url: `${origin}/es`,
+      applicationCategory: "EducationalApplication",
+      inLanguage: "es",
+    });
   });
 
   test("breadcrumbs number their items with absolute URLs", () => {

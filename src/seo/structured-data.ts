@@ -34,13 +34,18 @@ export function jsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdNode {
 }
 
 /** The site itself, for the home page: its name is the brand every page shows. */
-export function websiteNode(): JsonLdNode {
+export function websiteNode({
+  inLanguage = siteConfig.locale,
+}: {
+  /** Language of the site, or every language it is published in. */
+  inLanguage?: string | readonly string[];
+} = {}): JsonLdNode {
   return {
     "@type": "WebSite",
     "@id": websiteId,
     url: canonicalUrl("/"),
     name: siteConfig.name,
-    inLanguage: siteConfig.locale,
+    inLanguage,
     author,
   };
 }
@@ -53,6 +58,8 @@ export interface WebApplicationInput {
   readonly category?: string;
   /** Currency of the zero price. */
   readonly priceCurrency?: string;
+  /** Language of the page; the site's locale when absent. */
+  readonly inLanguage?: string;
 }
 
 /** A free tool that runs in the browser. No rating or reviews: claim only what the page shows. */
@@ -62,6 +69,7 @@ export function webApplicationNode({
   description,
   category = "UtilitiesApplication",
   priceCurrency = "USD",
+  inLanguage = siteConfig.locale,
 }: WebApplicationInput): JsonLdNode {
   const url = canonicalUrl(path);
   return {
@@ -72,7 +80,7 @@ export function webApplicationNode({
     description,
     applicationCategory: category,
     operatingSystem: "Any",
-    inLanguage: siteConfig.locale,
+    inLanguage,
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency },
     author,
